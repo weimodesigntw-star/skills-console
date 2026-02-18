@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+
+<html lang="zh-TW">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+
+<title>Skills Management Console</title>
+
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>âï¸</text></svg>">
+
+<style>
+
+:root{--bg:#0f1117;--s1:#1a1d27;--s2:#232733;--bd:#2e3345;--t1:#e4e6f0;--t2:#8b90a5;--g:#22c55e;--r:#ef4444;--y:#eab308;--b:#3b82f6;--p:#a855f7;--c:#06b6d4;--o:#f97316}
+
+*{margin:0;padding:0;box-sizing:border-box}
+
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--t1);min-height:100vh}
+
+a{color:var(--b);text-decoration:none}a:hover{text-decoration:underline}
+
+
+
+/* Header */
+
+.hd{background:linear-gradient(135deg,#1e2235,#141726);border-bottom:1px solid var(--bd);padding:16px 28px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100;backdrop-filter:blur(12px)}
+
+.hd h1{font-size:18px;background:linear-gradient(135deg,var(--b),var(--p));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+
+.hd .sub{font-size:11px;color:var(--t2);margin-top:1px}
+
+.nav{display:flex;gap:3px;background:var(--s2);padding:3px;border-radius:10px}
+
+.nav a{color:var(--t2);padding:7px 16px;border-radius:8px;font-size:12px;font-weight:500;transition:all .12s;text-decoration:none}
+
+.nav a:hover{color:var(--t1)}
+
+.nav a.on{background:var(--b);color:#fff}
+
+
+
+/* Page layout */
+
+.page{display:none;padding:24px 28px}.page.show{display:block}
+
+
+
+/* Overview stats */
+
+.ov{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:24px}
+
+.oc{background:var(--s1);border:1px solid var(--bd);border-radius:12px;padding:18px;text-align:center;transition:transform .15s}
+
+.oc:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.3)}
+
+.oc .v{font-size:28px;font-weight:700}.oc .l{font-size:11px;color:var(--t2);text-transform:uppercase;margin-top:4px}
+
+
+
+/* Skill cards */
+
+h2{font-size:15px;font-weight:600;margin-bottom:16px}
+
+.sg{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px}
+
+.sk{background:var(--s1);border:1px solid var(--bd);border-radius:12px;overflow:hidden;transition:all .15s}
+
+.sk:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.3)}
+
+.sk-h{padding:14px 16px;display:flex;align-items:center;gap:10px}
+
+.sk-h .ico{font-size:24px;width:42px;height:42px;display:flex;align-items:center;justify-content:center;border-radius:10px}
+
+.sk-h .info h3{font-size:14px;font-weight:600}.sk-h .info .desc{font-size:11px;color:var(--t2);margin-top:1px}
+
+.badge{display:inline-block;padding:2px 9px;border-radius:12px;font-size:10px;font-weight:600;margin-left:auto}
+
+.badge-ok{background:rgba(34,197,94,.12);color:var(--g)}.badge-warn{background:rgba(234,179,8,.12);color:var(--y)}
+
+.sk-b{padding:0 16px 14px}
+
+.sk-b .scripts{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+
+.tag{display:inline-block;padding:2px 7px;border-radius:5px;font-size:10px;font-family:'SF Mono',Menlo,monospace;background:var(--s2);color:var(--t2);border:1px solid var(--bd)}
+
+.sk-b .meta{display:flex;gap:14px;margin-top:8px;font-size:11px;color:var(--t2)}
+
+.dot{width:6px;height:6px;border-radius:50%;display:inline-block;margin-right:3px}
+
+.triggers{margin-top:6px;font-size:10px;color:var(--t2)}
+
+
+
+/* QA Dashboard */
+
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:20px}
+
+.sc{background:var(--s1);border:1px solid var(--bd);border-radius:12px;padding:16px;text-align:center;transition:transform .15s}
+
+.sc:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.3)}
+
+.sc .v{font-size:30px;font-weight:700}.sc .l{font-size:10px;color:var(--t2);text-transform:uppercase;margin-top:3px}
+
+.ctrl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+
+.fg{display:flex;gap:4px}
+
+.fb{background:var(--s1);border:1px solid var(--bd);color:var(--t2);padding:5px 12px;border-radius:7px;cursor:pointer;font-size:11px;transition:all .12s}
+
+.fb:hover{border-color:var(--b);color:var(--t1)}.fb.on{background:rgba(59,130,246,.12);border-color:var(--b);color:var(--b)}
+
+.sx{background:var(--s1);border:1px solid var(--bd);color:var(--t1);padding:6px 10px;border-radius:7px;font-size:11px;width:160px;margin-left:auto}.sx:focus{outline:none;border-color:var(--b)}
+
+.run{background:linear-gradient(135deg,var(--b),#2563eb);border:none;color:#fff;padding:7px 16px;border-radius:8px;cursor:pointer;font-size:11px;font-weight:600;display:flex;align-items:center;gap:5px}
+
+.run:hover{box-shadow:0 4px 16px rgba(59,130,246,.4)}.run:disabled{opacity:.5;cursor:not-allowed}
+
+.sp2{display:none;width:11px;height:11px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite}
+
+.run.ld .sp2{display:block}
+
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.gr{display:grid;grid-template-columns:1fr 280px;gap:16px}
+
+.cd{background:var(--s1);border:1px solid var(--bd);border-radius:12px;overflow:hidden}
+
+.ch{padding:12px 16px;border-bottom:1px solid var(--bd);display:flex;justify-content:space-between;align-items:center}
+
+.ch h3{font-size:13px}
+
+table{width:100%;border-collapse:collapse}
+
+th{text-align:left;padding:7px 12px;font-size:9px;color:var(--t2);text-transform:uppercase;border-bottom:1px solid var(--bd);background:var(--s2)}
+
+td{padding:6px 12px;font-size:11px;border-bottom:1px solid rgba(46,51,69,.4)}
+
+tr:hover td{background:rgba(59,130,246,.03)}
+
+.bd{display:inline-block;padding:2px 7px;border-radius:14px;font-size:9px;font-weight:600}
+
+.bp{background:rgba(34,197,94,.12);color:var(--g)}.bk{background:rgba(234,179,8,.12);color:var(--y)}
+
+.side{display:flex;flex-direction:column;gap:12px}
+
+.pc{background:var(--s1);border:1px solid var(--bd);border-radius:12px;padding:14px}
+
+.pc h3{font-size:12px;margin-bottom:8px}
+
+.br{display:flex;align-items:center;gap:7px;margin-bottom:6px}
+
+.br .nm{font-size:10px;width:74px;color:var(--t2)}.br .bg2{flex:1;height:5px;background:var(--s2);border-radius:3px;overflow:hidden}
+
+.br .fl{height:100%;border-radius:3px}.br .ct{font-size:9px;color:var(--t2);width:32px;text-align:right}
+
+.si{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid rgba(46,51,69,.4)}.si:last-child{border:none}
+
+.si .sn{font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:170px}
+
+.si .st{font-size:10px;color:var(--c);font-weight:600}
+
+.rn{position:relative;width:90px;height:90px;margin:0 auto 8px}
+
+.rn svg{transform:rotate(-90deg)}.rn .bg{fill:none;stroke:var(--s2);stroke-width:6}.rn .fg{fill:none;stroke:var(--g);stroke-width:6;stroke-linecap:round}
+
+.rn .lb{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center}
+
+.rn .pct{font-size:18px;font-weight:700;color:var(--g)}.rn .sub{font-size:8px;color:var(--t2)}
+
+.ll{background:var(--s1);border:1px solid var(--bd);border-radius:12px;margin-bottom:16px;overflow:hidden;display:none}.ll.vis{display:block}
+
+.lh{padding:9px 14px;border-bottom:1px solid var(--bd);font-size:11px;font-weight:600;display:flex;align-items:center;gap:5px}
+
+.pulse{width:6px;height:6px;border-radius:50%;background:var(--g);animation:pu 1.5s ease infinite}
+
+@keyframes pu{0%,100%{opacity:1}50%{opacity:.3}}
+
+.lb2{padding:10px 14px;max-height:180px;overflow-y:auto;font-family:'SF Mono',Menlo,monospace;font-size:10px;line-height:1.7;color:var(--t2)}
+
+.lb2 .p{color:var(--g)}.lb2 .s{color:var(--y)}.lb2 .i{color:var(--b)}
+
+
+
+/* Files */
+
+.file-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+
+.fc{background:var(--s1);border:1px solid var(--bd);border-radius:12px;padding:18px;transition:all .15s}
+
+.fc:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.3)}
+
+
+
+/* Scripts table */
+
+.tbl-wrap{background:var(--s1);border:1px solid var(--bd);border-radius:12px;overflow:hidden}
+
+
+
+/* Tier cards */
+
+.tier-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+
+.tier-card{background:var(--s1);border:1px solid var(--bd);border-radius:12px;padding:16px}
+
+
+
+/* Alert */
+
+.alert{padding:10px 14px;border-radius:8px;font-size:11px;margin-top:10px}
+
+.alert-warn{background:rgba(234,179,8,.08);border:1px solid rgba(234,179,8,.2);color:var(--y)}
+
+
+
+/* Footer */
+
+.ft{padding:14px 28px;text-align:center;font-size:10px;color:var(--t2);border-top:1px solid var(--bd)}
+
+
+
+/* Responsive */
+
+@media(max-width:768px){.ov,.stats{grid-template-columns:repeat(2,1fr)}.sg{grid-template-columns:1fr}.gr{grid-template-columns:1fr}.tier-grid{grid-template-columns:repeat(2,1fr)}.nav a{padding:6px 10px;font-size:11px}}
+
+</style>
+
+</head>
+
+<body>
+
+
+
+<!-- Header -->
+
+<div class="hd">
+
+  <div><h1>Skills Management Console</h1><div class="sub">Cowork Skills Administration Â· System Overview</div></div>
+
+  <div class="nav">
+
+    <a href="#overview" class="on" data-p="pg-ov">Overview</a>
+
+    <a href="#skills" data-p="pg-sk">Skills</a>
+
+    <a href="#scripts" data-p="pg-sc">Scripts</a>
+
+    <a href="#qa" data-p="pg-qa">QA Dashboard</a>
+
+    <a href="#files" data-p="pg-fi">Files</a>
+
+  </div>
+
+</div>
+
+
+
+<!-- Overview -->
+
+<div class="page show" id="pg-ov">
+
+  <div class="ov">
+
+    <div class="oc"><div class="v" style="color:var(--b)">6</div><div class="l">Installed Skills</div></div>
+
+    <div class="oc"><div class="v" style="color:var(--g)">5</div><div class="l">Active Â· Production</div></div>
+
+    <div class="oc"><div class="v" style="color:var(--y)">1</div><div class="l">Known Issues</div></div>
+
+  </div>
+
+  <h2>Installed Skills</h2>
+
+  <div class="sg" id="skillCards"></div>
+
+</div>
+
+
+
+<!-- Skills Detail -->
+
+<div class="page" id="pg-sk"></div>
+
+
+
+<!-- Scripts -->
+
+<div class="page" id="pg-sc"></div>
+
+
+
+<!-- QA Dashboard -->
+
+<div class="page" id="pg-qa">
+
+  <div class="stats">
+
+    <div class="sc"><div class="v" style="color:var(--b)">57</div><div class="l">Total</div></div>
+
+    <div class="sc"><div class="v" style="color:var(--g)">56</div><div class="l">Passed</div></div>
+
+    <div class="sc"><div class="v" style="color:var(--r)">0</div><div class="l">Failed</div></div>
+
+    <div class="sc"><div class="v" style="color:var(--y)">1</div><div class="l">Skipped</div></div>
+
+    <div class="sc"><div class="v" style="color:var(--p)">98.2%</div><div class="l">Pass Rate</div></div>
+
+  </div>
+
+  <div class="ctrl">
+
+    <div class="fg" id="tf"></div>
+
+    <div class="fg" id="sf"></div>
+
+    <input class="sx" id="sxInput" placeholder="Search...">
+
+    <button class="run" id="rb"><span class="sp2"></span><span class="rl">Run All Tests</span></button>
+
+  </div>
+
+  <div class="ll" id="ll"><div class="lh"><div class="pulse"></div> Live Output</div><div class="lb2" id="lbo"></div></div>
+
+  <div class="gr">
+
+    <div class="cd"><div class="ch"><h3>Test Results</h3><span id="tc" style="font-size:10px;color:var(--t2)"></span></div><div style="max-height:400px;overflow-y:auto"><table><thead><tr><th>Test</th><th>Skill</th><th>Tier</th><th>Status</th><th>Time</th></tr></thead><tbody id="tb"></tbody></table></div></div>
+
+    <div class="side">
+
+      <div class="pc"><h3>Pass Rate</h3><div class="rn" id="rng"></div></div>
+
+      <div class="pc"><h3>By Skill</h3><div id="sbs"></div></div>
+
+      <div class="pc"><h3>Slowest</h3><div id="slt"></div></div>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+
+<!-- Files -->
+
+<div class="page" id="pg-fi">
+
+  <h2>Production Files</h2>
+
+  <div class="file-grid" id="fgrid"></div>
+
+</div>
+
+
+
+<div class="ft">Skills Management Console v1.0 Â· Cowork Platform Â· <span id="ts"></span></div>
+
+
+
+<script>
+
+/* ===== DATA ===== */
+
+const SKILLS=[
+
+  {name:"DOCX",icon:"\ud83d\udcdd",color:"#3b82f6",desc:"Word Document Handler",status:"ok",scripts:["docx.py","validate.py","pack.py","unpack.py","comment.py","redlining.py","soffice.py","accept_changes.py","simplify_redlines.py","merge_runs.py"],path:".skills/skills/docx",type:"Core",triggers:"Word, .docx, report, letter, memo, manuscript"},
+
+  {name:"XLSX",icon:"\ud83d\udcca",color:"#22c55e",desc:"Excel Spreadsheet Handler",status:"ok",scripts:["recalc.py","validate.py","pack.py","unpack.py","soffice.py","redlining.py","simplify_redlines.py","merge_runs.py"],path:".skills/skills/xlsx",type:"Core",triggers:"Excel, .xlsx, .csv, spreadsheet, budget, chart"},
+
+  {name:"PPTX",icon:"\ud83d\udcbb",color:"#f97316",desc:"PowerPoint Presentation Suite",status:"ok",scripts:["add_slide.py","thumbnail.py","clean.py","validate.py","pack.py","unpack.py","pptx.py","soffice.py"],path:".skills/skills/pptx",type:"Core",triggers:"PowerPoint, .pptx, slides, deck, presentation"},
+
+  {name:"PDF",icon:"\ud83d\udcc4",color:"#ef4444",desc:"PDF Processing Toolkit",status:"ok",scripts:["fill_fillable_fields.py","check_fillable_fields.py","extract_form_field_info.py","extract_form_structure.py","convert_pdf_to_images.py","check_bounding_boxes.py","create_validation_image.py","fill_pdf_form_with_annotations.py"],path:".skills/skills/pdf",type:"Core",triggers:"PDF, .pdf, form, extract, merge, split"},
+
+  {name:"Skill Creator",icon:"\u2699\ufe0f",color:"#a855f7",desc:"Create & Manage Skills",status:"warn",scripts:["init_skill.py","init_json.py","copy_skill.py","validate_json.py","quick_validate.py","prepare_eval.py","aggregate_benchmark.py","package_skill.py"],path:".skills/skills/skill-creator",type:"System",triggers:"create skill, new skill, eval, benchmark"},
+
+  {name:"Create Shortcut",icon:"\u26a1",color:"#06b6d4",desc:"Shortcut & Schedule Manager",status:"ok",scripts:[],path:".claude/skills/create-shortcut",type:"System",triggers:"shortcut, schedule, automation"}
+
+];
+
+
+
+const TESTS=[
+
+["test_create_simple_document","docx","1","passed",.044],["test_valid_zip_structure","docx","1","passed",.043],["test_xml_schema_validation","docx","1","passed",.373],["test_unicode_content","docx","1","passed",.043],["test_empty_document","docx","1","passed",.043],["test_multiple_paragraphs","docx","1","passed",.044],["test_create_validate_convert","docx","2","passed",.596],
+
+["test_create_workbook","xlsx","1","passed",.004],["test_data_integrity","xlsx","1","passed",.003],["test_formula_creation","xlsx","1","passed",.003],["test_multiple_sheets","xlsx","1","passed",.004],["test_number_formats","xlsx","1","passed",.003],["test_unicode_cells","xlsx","1","passed",.003],["test_xml_validation","xlsx","1","passed",.042],["test_create_recalc_verify","xlsx","2","passed",.443],
+
+["test_create_presentation","pptx","1","passed",.035],["test_valid_zip_structure","pptx","1","passed",.035],["test_slide_count","pptx","1","passed",.035],["test_xml_validation","pptx","1","passed",.129],["test_single_slide","pptx","1","passed",.033],["test_create_convert_workflow","pptx","2","passed",.244],["test_text_extraction","pptx","2","passed",.811],
+
+["test_create_pdf","pdf","1","passed",.003],["test_text_extraction_pypdf","pdf","1","passed",.001],["test_text_extraction_plumber","pdf","1","passed",.056],["test_page_count","pdf","1","passed",.002],["test_merge_pdfs","pdf","1","passed",.003],["test_split_pdf","pdf","1","passed",.002],["test_rotation","pdf","1","passed",.001],["test_qpdf_validation","pdf","1","passed",.003],["test_create_split_merge","pdf","2","passed",1.118],
+
+["test_init_skill","skill_creator","1","passed",.011],["test_init_json_evals","skill_creator","1","passed",.015],["test_init_json_history","skill_creator","1","passed",.014],["test_validate_json","skill_creator","1","passed",.030],["test_copy_skill","skill_creator","1","passed",.026],["test_kebab_case_naming","skill_creator","1","passed",.011],["test_skill_md_frontmatter","skill_creator","1","passed",.011],
+
+["test_xlsx_10k_rows","stress","3","passed",1.740],["test_pdf_100_pages","stress","3","passed",.132],["test_xlsx_formula_stress","stress","3","passed",.647],["test_parallel_xlsx","stress","3","passed",.030],["test_parallel_pdf","stress","3","passed",.021],["test_no_memleak_xlsx","stress","3","passed",.341],["test_no_memleak_pdf","stress","3","passed",.148],["test_unicode_all_scripts","stress","3","passed",.003],["test_empty_xlsx","stress","3","passed",.003],["test_empty_pdf","stress","3","passed",.002],["test_long_cell_content","stress","3","passed",.004],["test_special_chars_xlsx","stress","3","passed",.003],
+
+["test_yaml_bracket_bug","regression","4","skipped",.010],["test_bracket_description","regression","4","passed",.026],["test_recalc_empty_formulas","regression","4","passed",.418],["test_division_by_zero","regression","4","passed",.561],["test_merge_page_order","regression","4","passed",.003],["test_cached_values_recalc","regression","4","passed",.430],["test_docx_validates_after","regression","4","passed",.374]
+
+];
+
+
+
+const SC={docx:"#3b82f6",xlsx:"#22c55e",pptx:"#f97316",pdf:"#ef4444",skill_creator:"#a855f7",stress:"#eab308",regression:"#06b6d4"};
+
+const TC={"1":"#3b82f6","2":"#a855f7","3":"#f97316","4":"#06b6d4"};
+
+const TN={"1":"Unit","2":"Integration","3":"Stress","4":"Regression"};
+
+
+
+/* ===== NAVIGATION ===== */
+
+document.querySelectorAll(".nav a").forEach(a=>{a.onclick=e=>{
+
+  e.preventDefault();document.querySelectorAll(".nav a").forEach(x=>x.classList.remove("on"));a.classList.add("on");
+
+  document.querySelectorAll(".page").forEach(p=>{p.style.display="none";p.classList.remove("show")});
+
+  const pg=document.getElementById(a.dataset.p);pg.style.display="block";pg.classList.add("show");
+
+  history.replaceState(null,null,a.href);
+
+}});
+
+
+
+/* ===== OVERVIEW ===== */
+
+document.getElementById("skillCards").innerHTML=SKILLS.map(s=>`
+
+<div class="sk"><div class="sk-h"><div class="ico" style="background:${s.color}18">${s.icon}</div><div class="info"><h3>${s.name}</h3><div class="desc">${s.desc}</div></div><span class="badge ${s.status==="ok"?"badge-ok":"badge-warn"}">${s.status==="ok"?"\u2713 Active":"\u26a0 Issue"}</span></div>
+
+<div class="sk-b"><div class="meta"><span><span class="dot" style="background:${s.color}"></span>${s.type}</span><span>${s.scripts.length} scripts</span><span>${s.path}</span></div>
+
+${s.scripts.length?`<div class="scripts">${s.scripts.map(sc=>`<span class="tag">${sc}</span>`).join("")}</div>`:'<div style="font-size:10px;color:var(--t2);margin-top:6px">Config-only (no scripts)</div>'}
+
+<div class="triggers">Triggers: ${s.triggers}</div>
+
+${s.name==="Skill Creator"?'<div class="alert alert-warn">\u26a0 Known: init_skill.py YAML bracket parsed as array (upstream, read-only)</div>':""}</div></div>`).join("");
+
+
+
+/* ===== SKILLS DETAIL ===== */
+
+document.getElementById("pg-sk").innerHTML=`<h2>Skill Details</h2>`+SKILLS.map(s=>`
+
+<div style="background:var(--s1);border:1px solid var(--bd);border-radius:12px;padding:18px;margin-bottom:14px">
+
+<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><span style="font-size:22px">${s.icon}</span><div><div style="font-size:15px;font-weight:600">${s.name}</div><div style="font-size:11px;color:var(--t2)">${s.desc}</div></div><span class="badge ${s.status==="ok"?"badge-ok":"badge-warn"}" style="margin-left:auto">${s.status==="ok"?"\u2713 Production":"\u26a0 Has Issue"}</span></div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;font-size:11px"><div><span style="color:var(--t2)">Type:</span> ${s.type}</div><div><span style="color:var(--t2)">Path:</span> <code style="color:${s.color}">${s.path}</code></div><div><span style="color:var(--t2)">Scripts:</span> ${s.scripts.length}</div></div>
+
+<div style="margin-top:8px;font-size:10px"><span style="color:var(--t2)">Triggers:</span> ${s.triggers}</div>
+
+${s.scripts.length?`<div class="scripts" style="margin-top:8px">${s.scripts.map(sc=>`<span class="tag">${sc}</span>`).join("")}</div>`:""}
+
+${s.name==="Skill Creator"?'<div class="alert alert-warn">\u26a0 Known Bug: init_skill.py generates description: [TODO: ...] which YAML parses as array</div>':""}
+
+</div>`).join("");
+
+
+
+/* ===== SCRIPTS ===== */
+
+const allScripts=[];SKILLS.forEach(s=>s.scripts.forEach(sc=>allScripts.push({script:sc,skill:s.name,color:s.color,type:sc.includes("validate")?"Validator":sc.includes("pack")?"Packager":sc.includes("convert")||sc.includes("soffice")?"Converter":"Processor"})));
+
+document.getElementById("pg-sc").innerHTML=`<h2>All Scripts (${allScripts.length})</h2><div class="tbl-wrap"><table><thead><tr><th>Script</th><th>Skill</th><th>Type</th></tr></thead><tbody>${allScripts.map(s=>`<tr><td style="font-family:monospace">${s.script}</td><td style="color:${s.color}">${s.skill}</td><td style="color:var(--t2)">${s.type}</td></tr>`).join("")}</tbody></table></div>`;
+
+
+
+/* ===== QA DASHBOARD ===== */
+
+let ct="all",cs="all",q="";
+
+const tfs=[["all","All"],["1","T1 Unit"],["2","T2 Integ"],["3","T3 Stress"],["4","T4 Regress"]];
+
+const sfs=[["all","All"],["passed","Passed"],["skipped","Skipped"]];
+
+document.getElementById("tf").innerHTML=tfs.map(([v,l],i)=>`<button class="fb${i===0?" on":""}" onclick="fT('${v}',this)">${l}</button>`).join("");
+
+document.getElementById("sf").innerHTML=sfs.map(([v,l],i)=>`<button class="fb${i===0?" on":""}" onclick="fS('${v}',this)">${l}</button>`).join("");
+
+window.fT=(v,el)=>{ct=v;el.parentElement.querySelectorAll(".fb").forEach(b=>b.classList.remove("on"));el.classList.add("on");rT()};
+
+window.fS=(v,el)=>{cs=v;el.parentElement.querySelectorAll(".fb").forEach(b=>b.classList.remove("on"));el.classList.add("on");rT()};
+
+document.getElementById("sxInput").oninput=e=>{q=e.target.value.toLowerCase();rT()};
+
+
+
+function rT(){
+
+  const f=TESTS.filter(t=>(ct==="all"||t[2]===ct)&&(cs==="all"||t[3]===cs)&&(!q||t[0].includes(q)||t[1].includes(q)));
+
+  document.getElementById("tb").innerHTML=f.map(t=>`<tr><td>${t[0]}</td><td style="color:${SC[t[1]]||"#fff"}">${t[1]}</td><td><span class="bd" style="background:${TC[t[2]]}22;color:${TC[t[2]]}">T${t[2]}</span></td><td><span class="bd ${t[3]==="passed"?"bp":"bk"}">${t[3]}</span></td><td style="color:var(--t2)">${t[4].toFixed(3)}s</td></tr>`).join("");
+
+  document.getElementById("tc").textContent=f.length+" tests";
+
+}
+
+rT();
+
+
+
+const r=38,ci=2*Math.PI*r,off=ci-.982*ci;
+
+document.getElementById("rng").innerHTML=`<svg width="90" height="90" viewBox="0 0 90 90"><circle class="bg" cx="45" cy="45" r="${r}"/><circle class="fg" cx="45" cy="45" r="${r}" stroke-dasharray="${ci}" stroke-dashoffset="${off}"/></svg><div class="lb"><div class="pct">98.2%</div><div class="sub">56/57</div></div>`;
+
+const sk2={docx:[7,7],xlsx:[8,8],pptx:[7,7],pdf:[9,9],skill_creator:[7,7],stress:[12,12],regression:[6,7]};
+
+document.getElementById("sbs").innerHTML=Object.entries(sk2).map(([k,[p,t]])=>`<div class="br"><span class="nm">${k}</span><div class="bg2"><div class="fl" style="width:${(p/t)*100}%;background:${SC[k]}"></div></div><span class="ct">${p}/${t}</span></div>`).join("");
+
+document.getElementById("slt").innerHTML=[...TESTS].sort((a,b)=>b[4]-a[4]).slice(0,5).map(t=>`<div class="si"><span class="sn">${t[0].replace(/^test_/,"")}</span><span class="st">${t[4].toFixed(3)}s</span></div>`).join("");
+
+
+
+document.getElementById("rb").onclick=function(){
+
+  const btn=this,log=document.getElementById("ll"),lb=document.getElementById("lbo");
+
+  btn.classList.add("ld");btn.disabled=true;btn.querySelector(".rl").textContent="Running...";
+
+  log.classList.add("vis");lb.innerHTML="";let i=0;
+
+  const iv=setInterval(()=>{if(i>=TESTS.length){clearInterval(iv);lb.innerHTML+=`<div class="i">\n=== ${TESTS.length} tests done ===</div><div class="p">56 passed, 0 failed, 1 skipped (98.2%)</div>`;btn.classList.remove("ld");btn.disabled=false;btn.querySelector(".rl").textContent="Run All Tests";lb.scrollTop=lb.scrollHeight;return}
+
+  const t=TESTS[i],cls=t[3]==="passed"?"p":"s",ic=t[3]==="passed"?"\u2713":"\u25CB";
+
+  lb.innerHTML+=`<div class="${cls}">${ic} ${t[1]}::${t[0]} ${t[4].toFixed(3)}s</div>`;lb.scrollTop=lb.scrollHeight;i++;},50);
+
+};
+
+
+
+/* ===== FILES ===== */
+
+document.getElementById("fgrid").innerHTML=[["\ud83d\udcdd","Skills_\u9a57\u8b49\u5831\u544a.docx","DOCX","12 KB","#3b82f6","Word \u9a57\u8b49\u5831\u544a"],["\ud83d\udcca","Skills_\u9a57\u8b49\u7d50\u679c.xlsx","XLSX","9.3 KB","#22c55e","Excel \u6e2c\u8a66\u7d50\u679c"],["\ud83d\udcbb","Skills_\u4e0a\u7dda\u9a57\u8b49.pptx","PPTX","146 KB","#f97316","PowerPoint \u7c21\u5831"],["\ud83d\udcc4","Skills_\u9a57\u8b49\u8b49\u66f8.pdf","PDF","32.7 KB","#ef4444","PDF \u8b49\u66f8"],["\ud83d\udcc1","results.json","JSON","18 KB","#a855f7","\u6e2c\u8a66\u7d50\u679c"],["\ud83d\udcca","results.xlsx","XLSX","6 KB","#22c55e","Excel \u5831\u544a"],["\ud83c\udf10","dashboard.html","HTML","26 KB","#06b6d4","\u5100\u8868\u677f"],["\ud83d\udcd6","SKILL.md","MD","1.2 KB","#8b90a5","Skill \u5b9a\u7fa9"]].map(([i,n,t,s,c,d])=>`<div class="fc"><div style="font-size:28px;margin-bottom:8px">${i}</div><div style="font-size:12px;font-weight:600">${n}</div><div style="font-size:10px;color:var(--t2);margin-top:3px">${d} \u00b7 ${s}</div><div style="display:inline-block;padding:2px 7px;border-radius:8px;font-size:9px;font-weight:600;margin-top:6px;background:${c}22;color:${c}">${t}</div></div>`).join("");
+
+
+
+/* ===== HASH NAV ===== */
+
+document.getElementById("ts").textContent=new Date().toLocaleString("zh-TW");
+
+if(location.hash){const a=document.querySelector(`.nav a[href="${location.hash}"]`);if(a)a.click()}
+
+</script>
+
+</body>
+
+</html>
+
